@@ -1,0 +1,51 @@
+# Fluxo
+
+Gerenciador financeiro pessoal. Você envia o extrato bancário do mês (OFX, CSV ou PDF) e o Fluxo organiza entradas e saídas por categoria, com um resumo gráfico. Cada mês vira uma página própria e os meses anteriores nunca são apagados.
+
+Funciona no navegador do computador e no celular como PWA instalável (Android e iPhone), com os dados sincronizados pelo servidor.
+
+> **Status:** em desenvolvimento. Veja o andamento em [Fases](#fases).
+
+## Stack
+
+| Camada | Tecnologias |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, SQLite (com caminho para PostgreSQL) |
+| Leitura de extratos | OFX, CSV (formatos brasileiros) e PDF (pdfplumber, best-effort) |
+| Frontend | React, Vite, TypeScript, vite-plugin-pwa, CSS próprio com design tokens |
+| Testes | pytest e Vitest |
+
+## Estrutura
+
+```
+backend/    API, parsers de extrato, categorização e resumo
+frontend/   app web / PWA
+docs/       especificação (CONTEXTO.md) e mockups de referência
+```
+
+## Fases
+
+- [ ] 1. Fundação: monorepo, models, migrations e autenticação
+- [ ] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
+- [ ] 3. Categorização: regras por palavra-chave e correções que viram regra
+- [ ] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
+- [ ] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
+- [ ] 6. Celular / PWA: layout mobile, instalação, Web Share Target
+- [ ] 7. PDF e acabamento: parser de PDF, estados vazios, acessibilidade
+
+## Fluxo de branches
+
+```
+feat/*, fix/*, bugfix/*, hotfix/*  ──PR──▶  dev  ──(release)──▶  main
+```
+
+- **main**: protegida, sem push e sem merge direto.
+- **dev**: branch padrão. Só recebe merge via pull request de uma branch de trabalho, depois que o check de nome passa.
+- **Branches de trabalho**: `tipo/nome-em-kebab-case`, com `tipo` sendo `feat`, `fix`, `bugfix` ou `hotfix`.
+  Exemplo: `feat/parser-ofx`, `fix/arredondamento-resumo`.
+
+O GitHub recusa branches com nomes fora desse padrão, e o workflow `nome-da-branch` valida cada pull request para `dev`.
+
+## Segurança
+
+O app lida com dados bancários. Os arquivos enviados não são guardados depois do processamento, toda consulta é filtrada pelo usuário logado, os segredos ficam em `.env` (fora do git) e os logs não registram descrições nem valores.

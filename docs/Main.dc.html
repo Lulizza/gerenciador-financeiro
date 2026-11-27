@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerenciador financeiro — painel mensal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap">
+<style>
+body{margin:0}
+a{color:#7C68B8}a:hover{color:#5B4A8B}
+button{font-family:inherit;cursor:pointer}
+.mono{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div>
+<sc-if value="{{isMobile}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Mobile" hint-size="100%,1800px"></dc-import>
+</sc-if>
+<sc-if value="{{isDesktop}}" hint-placeholder-val="{{ true }}">
+<div style="{{themeVars}}">
+<div style="position: relative; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-wrap: wrap; align-items: stretch; transition: background 0.25s">
+
+  <!-- SIDEBAR -->
+  <aside style="flex: 0 0 272px; background: var(--side); color: var(--sideInk); padding: 28px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 34px; height: 34px; border-radius: 11px 11px 11px 3px; background: var(--sideAccent); display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--onSideAccent)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"></path></svg>
+        </div>
+        <span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.02em">Fluxo</span>
+      </div>
+      <button onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--sideLine); background: transparent; color: var(--sideInk); display: flex; align-items: center; justify-content: center">
+        <sc-if value="{{dark}}" hint-placeholder-val="{{ true }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </sc-if>
+        <sc-if value="{{light}}" hint-placeholder-val="{{ false }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+        </sc-if>
+      </button>
+    </div>
+
+    <button onClick="{{openUpload}}" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: 14px; background: var(--sideAccent); color: var(--onSideAccent); font-weight: 600; font-size: 14px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>
+      Enviar extrato
+    </button>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sideMuted)">Meses · 2026</div>
+      <sc-for list="{{monthsNav}}" as="m" hint-placeholder-count="3">
+        <button onClick="{{m.pick}}" style="{{m.style}}">
+          <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px">
+            <span style="font-weight: 600; font-size: 14px">{{m.label}}</span>
+            <span style="font-size: 12px; color: var(--sideMuted)">{{m.file}}</span>
+          </span>
+          <span class="mono" style="font-size: 12px; font-weight: 600">{{m.saldoTxt}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--sideLine); padding-top: 16px">
+      <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sideMuted)">Saídas por mês</div>
+      <sc-for list="{{monthsNav}}" as="m" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 12px">
+          <span style="width: 30px; color: var(--sideMuted)">{{m.short}}</span>
+          <div style="flex: 1; height: 8px; border-radius: 4px; background: var(--side2); overflow: hidden">
+            <div style="{{m.barStyle}}"></div>
+          </div>
+          <span class="mono" style="width: 70px; text-align: right; color: var(--sideMuted)">{{m.outTxt}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <p style="margin: auto 0 0; font-size: 12px; line-height: 1.5; color: var(--sideMuted)">Cada extrato enviado vira uma página nova. Os meses anteriores ficam salvos aqui.</p>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main style="flex: 1 1 560px; min-width: 0; padding: 32px clamp(16px, 3vw, 40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; max-width: 1180px">
+
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <button onClick="{{prev}}" aria-label="Mês anterior" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="display: flex; flex-direction: column">
+          <span style="font-size: 12px; color: var(--muted)">Resumo do mês · {{cur.file}}</span>
+          <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 38px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05">{{cur.label}} <span style="color: var(--accent)">2026</span></h1>
+        </div>
+        <button onClick="{{next}}" aria-label="Próximo mês" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+      <span style="font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px">Dados de exemplo</span>
+    </header>
+
+    <!-- KPIs -->
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px">
+      <div style="background: var(--hero); color: var(--onHero); border-radius: 22px 22px 22px 6px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; opacity: 0.8">Saldo do mês</span>
+        <span class="mono" style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">{{kpi.saldoTxt}}</span>
+        <span style="font-size: 12px; opacity: 0.85">{{kpi.deltaTxt}}</span>
+      </div>
+      <div style="background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: var(--muted)">Entradas</span>
+        <span class="mono" style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 700; color: var(--in)">{{kpi.inTxt}}</span>
+        <span style="font-size: 12px; color: var(--muted)">{{kpi.inCount}} lançamentos</span>
+      </div>
+      <div style="background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: var(--muted)">Saídas</span>
+        <span class="mono" style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 700; color: var(--out)">{{kpi.outTxt}}</span>
+        <span style="font-size: 12px; color: var(--muted)">{{kpi.outCount}} lançamentos</span>
+      </div>
+    </section>
+
+    <!-- GRÁFICO + CATEGORIAS -->
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 14px">
+      <div style="background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 700">Saídas por categoria</h2>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+          <div role="img" aria-label="Gráfico de rosca das saídas por categoria" style="{{donutStyle}}">
+            <div style="width: 120px; height: 120px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center">
+              <span style="font-size: 11px; color: var(--muted)">Total</span>
+              <span class="mono" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 17px">{{kpi.outTxt}}</span>
+            </div>
+          </div>
+          <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 9px">
+            <sc-for list="{{expenseCats}}" as="c" hint-placeholder-count="6">
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 13px">
+                <span style="{{c.dot}}"></span>
+                <span style="flex: 1">{{c.name}}</span>
+                <span class="mono" style="color: var(--muted); width: 38px; text-align: right">{{c.pct}}</span>
+                <span class="mono" style="width: 88px; text-align: right; font-weight: 500">{{c.valTxt}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 700">Entradas por categoria</h2>
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{incomeCats}}" as="c" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; font-size: 13px">
+                <span>{{c.name}}</span>
+                <span class="mono" style="font-weight: 500">{{c.valTxt}}</span>
+              </div>
+              <div style="height: 10px; border-radius: 5px; background: var(--track); overflow: hidden">
+                <div style="{{c.bar}}"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top: auto; padding: 12px 14px; border-radius: 14px; background: var(--soft); font-size: 12px; line-height: 1.5; color: var(--muted)">
+          Maior gasto do mês: <strong style="color: var(--ink)">{{topCat}}</strong>. Categorias são sugeridas automaticamente e podem ser corrigidas em cada lançamento.
+        </div>
+      </div>
+    </section>
+
+    <!-- LANÇAMENTOS -->
+    <section style="background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 700">Lançamentos do extrato</h2>
+        <div style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--track)">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+            <button onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px">
+          <thead>
+            <tr style="text-align: left; color: var(--muted); font-size: 12px">
+              <th style="padding: 8px 6px; font-weight: 500">Data</th>
+              <th style="padding: 8px 6px; font-weight: 500">Descrição</th>
+              <th style="padding: 8px 6px; font-weight: 500">Categoria</th>
+              <th style="padding: 8px 6px; font-weight: 500; text-align: right">Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{txs}}" as="t" hint-placeholder-count="8">
+              <tr style="border-top: 1px solid var(--line)">
+                <td class="mono" style="padding: 11px 6px; color: var(--muted)">{{t.date}}</td>
+                <td style="padding: 11px 6px">{{t.desc}}</td>
+                <td style="padding: 11px 6px"><span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: var(--soft)"><span style="{{t.dot}}"></span>{{t.cat}}</span></td>
+                <td class="mono" style="{{t.valStyle}}">{{t.valTxt}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE UPLOAD -->
+  <sc-if value="{{showUpload}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: flex-start; justify-content: center; padding: 96px 16px; box-sizing: border-box">
+      <div style="width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700">Enviar extrato mensal</h2>
+          <button onClick="{{closeUpload}}" aria-label="Fechar" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+
+        <sc-if value="{{stepDrop}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <button onClick="{{startUpload}}" style="border: 2px dashed var(--accent); border-radius: 18px; background: var(--soft); padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--ink)">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"></path><path d="M14 3v4h4M12 17v-6M9 14l3-3 3 3"></path></svg>
+              <span style="font-weight: 600; font-size: 15px">Arraste o arquivo ou clique para escolher</span>
+              <span style="font-size: 12px; color: var(--muted)">OFX, CSV ou PDF do banco</span>
+            </button>
+            <p style="margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5">O mês é detectado pelas datas do extrato. Se já existir uma página para esse mês, você escolhe entre substituir ou mesclar.</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{stepProcessing}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="font-size: 14px; font-weight: 600">extrato_dez_2026.ofx</div>
+            <div style="height: 8px; border-radius: 4px; background: var(--track); overflow: hidden">
+              <div style="width: 64%; height: 100%; background: var(--accent)"></div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted)">
+              <span>✓ 42 lançamentos lidos</span>
+              <span>✓ Período detectado: dezembro 2026</span>
+              <span>… Categorizando entradas e saídas</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{stepDone}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="padding: 14px; border-radius: 14px; background: var(--soft); font-size: 14px; line-height: 1.5">
+              <strong>Página de Dezembro criada.</strong> Setembro, Outubro e Novembro continuam disponíveis na lista de meses.
+            </div>
+            <button onClick="{{goNew}}" style="min-height: 48px; border: 0; border-radius: 14px; background: var(--accent); color: var(--onAccent); font-weight: 600; font-size: 14px">Ver resumo de Dezembro</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let dark = true;
+    try {
+      const saved = window.localStorage.getItem('fluxo-theme');
+      if (saved) dark = saved === 'dark';
+      else if (window.matchMedia) dark = !window.matchMedia('(prefers-color-scheme: light)').matches;
+    } catch (e) {}
+    this.state = { sel: 2, filter: 'all', upload: null, hasDec: false, dark, w: typeof window !== 'undefined' ? window.innerWidth : 1360 };
+  }
+  componentDidMount() {
+    this.onResize = () => this.setState({ w: window.innerWidth });
+    window.addEventListener('resize', this.onResize);
+    window.addEventListener('orientationchange', this.onResize);
+    this.onResize();
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('orientationchange', this.onResize);
+  }
+  theme(dark) {
+    const t = dark ? {
+      bg: '#17141E', card: '#211D2A', line: '#332D40', ink: '#E8E4EF', muted: '#A9A1B8', soft: '#2A2536', track: '#2C2738',
+      side: '#110E17', side2: '#2A2436', sideLine: '#2F2939', sideInk: '#ECE8F3', sideMuted: '#A096B0',
+      sideAccent: '#BBA6E6', onSideAccent: '#17141E', sideSel: '#2B2340',
+      accent: '#BBA6E6', onAccent: '#17141E', hero: '#3B2F5C', onHero: '#F1ECFA',
+      in: '#8FCFC2', out: '#EDAA82', scrim: 'rgba(8,6,12,0.7)'
+    } : {
+      bg: '#EEEAF4', card: '#FAF8FC', line: '#DED7E9', ink: '#241F2D', muted: '#5F5871', soft: '#F1EDF7', track: '#E7E1EF',
+      side: '#2A2438', side2: '#3B3350', sideLine: '#433A5A', sideInk: '#F2EEF8', sideMuted: '#BEB4D0',
+      sideAccent: '#CBBAF0', onSideAccent: '#1F1A2A', sideSel: '#3E3456',
+      accent: '#5C4B8C', onAccent: '#FFFFFF', hero: '#5C4B8C', onHero: '#FFFFFF',
+      in: '#2E6D65', out: '#A5522B', scrim: 'rgba(36,31,45,0.5)'
+    };
+    return Object.entries(t).map(([k, v]) => '--' + k + ':' + v).join(';');
+  }
+  brl(v) { return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  data() {
+    const COLORS = { 'Moradia': '#8571C8', 'Alimentação': '#4F93AD', 'Transporte': '#D7A158', 'Lazer': '#C47DA3', 'Assinaturas': '#93A85F', 'Saúde': '#5FAA8C', 'Outros': '#9A93A6' };
+    const mk = (label, short, file, inc, exp, txs) => ({ label, short, file, inc, exp, txs });
+    const months = [
+      mk('Setembro', 'Set', 'extrato_set_2026.ofx',
+        { 'Salário': 2850, 'Pix recebido': 250 },
+        { 'Moradia': 950, 'Alimentação': 690, 'Transporte': 340, 'Saúde': 220, 'Lazer': 180, 'Outros': 120, 'Assinaturas': 99.8 },
+        [['05/09', 'Salário', 'Salário', 2850, 1], ['06/09', 'Aluguel', 'Moradia', 950, 0], ['09/09', 'Mercado Bom Preço', 'Alimentação', 312.4, 0], ['12/09', 'Farmácia', 'Saúde', 220, 0], ['15/09', 'Pix de Agatha', 'Pix recebido', 250, 1], ['18/09', 'Uber', 'Transporte', 86.9, 0], ['21/09', 'Cinema', 'Lazer', 64, 0], ['25/09', 'Streaming', 'Assinaturas', 49.9, 0]]),
+      mk('Outubro', 'Out', 'extrato_out_2026.ofx',
+        { 'Salário': 2850, 'Freelance': 600 },
+        { 'Moradia': 950, 'Alimentação': 760, 'Lazer': 410, 'Transporte': 290, 'Outros': 150, 'Assinaturas': 119.7, 'Saúde': 80 },
+        [['03/10', 'Freelance — site institucional', 'Freelance', 600, 1], ['05/10', 'Salário', 'Salário', 2850, 1], ['06/10', 'Aluguel', 'Moradia', 950, 0], ['10/10', 'Mercado Bom Preço', 'Alimentação', 288.1, 0], ['14/10', 'Show', 'Lazer', 220, 0], ['19/10', 'Combustível', 'Transporte', 150, 0], ['22/10', 'Restaurante', 'Alimentação', 132.5, 0], ['28/10', 'Streaming', 'Assinaturas', 49.9, 0]]),
+      mk('Novembro', 'Nov', 'extrato_nov_2026.ofx',
+        { 'Salário': 2850, 'Freelance': 1200, 'Pix recebido': 180 },
+        { 'Moradia': 950, 'Alimentação': 820, 'Transporte': 310, 'Lazer': 260, 'Outros': 210, 'Saúde': 145, 'Assinaturas': 119.7 },
+        [['02/11', 'Freelance — app mobile', 'Freelance', 1200, 1], ['05/11', 'Salário', 'Salário', 2850, 1], ['06/11', 'Aluguel', 'Moradia', 950, 0], ['08/11', 'Mercado Bom Preço', 'Alimentação', 356.2, 0], ['11/11', 'Pix de Agatha', 'Pix recebido', 180, 1], ['15/11', 'Bilhete único', 'Transporte', 120, 0], ['20/11', 'Consulta', 'Saúde', 145, 0], ['24/11', 'Bar com amigos', 'Lazer', 98, 0]])
+    ];
+    if (this.state.hasDec) months.push(mk('Dezembro', 'Dez', 'extrato_dez_2026.ofx',
+      { 'Salário': 2850, '13º salário': 1425, 'Freelance': 400 },
+      { 'Moradia': 950, 'Alimentação': 980, 'Lazer': 620, 'Outros': 480, 'Transporte': 330, 'Assinaturas': 119.7, 'Saúde': 90 },
+      [['05/12', 'Salário', 'Salário', 2850, 1], ['06/12', 'Aluguel', 'Moradia', 950, 0], ['10/12', 'Presentes de Natal', 'Outros', 380, 0], ['12/12', 'Mercado Bom Preço', 'Alimentação', 410.3, 0], ['18/12', '13º salário', '13º salário', 1425, 1], ['20/12', 'Ceia', 'Alimentação', 260, 0], ['27/12', 'Viagem — passagem', 'Lazer', 480, 0], ['28/12', 'Streaming', 'Assinaturas', 49.9, 0]]));
+    return { months, COLORS };
+  }
+  renderVals() {
+    const { months, COLORS } = this.data();
+    const dark = this.state.dark;
+    const sel = Math.min(this.state.sel, months.length - 1);
+    const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    const cur = months[sel];
+    const inT = sum(cur.inc), outT = sum(cur.exp), saldo = inT - outT;
+    const maxOut = Math.max(...months.map((m) => sum(m.exp)));
+    const prevSaldo = sel > 0 ? sum(months[sel - 1].inc) - sum(months[sel - 1].exp) : null;
+
+    const monthsNav = months.map((m, i) => {
+      const on = i === sel, mo = sum(m.exp), ms = sum(m.inc) - mo;
+      return {
+        label: m.label, short: m.short, file: m.file,
+        saldoTxt: (ms >= 0 ? '+' : '') + this.brl(ms),
+        outTxt: this.brl(mo).replace(',00', ''),
+        pick: () => this.setState({ sel: i, filter: 'all' }),
+        style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:54px;padding:8px 12px;border-radius:14px;text-align:left;border:1px solid ' + (on ? 'var(--sideAccent)' : 'var(--sideLine)') + ';background:' + (on ? 'var(--sideSel)' : 'transparent') + ';color:var(--sideInk)',
+        barStyle: 'height:100%;border-radius:4px;width:' + Math.round(mo / maxOut * 100) + '%;background:' + (on ? 'var(--sideAccent)' : 'var(--sideMuted)')
+      };
+    });
+
+    const expEntries = Object.entries(cur.exp).sort((a, b) => b[1] - a[1]);
+    let acc = 0;
+    const stops = expEntries.map(([n, v]) => { const a = acc; acc += v / outT * 100; return COLORS[n] + ' ' + a.toFixed(2) + '% ' + acc.toFixed(2) + '%'; });
+    const expenseCats = expEntries.map(([n, v]) => ({
+      name: n, valTxt: this.brl(v), pct: Math.round(v / outT * 100) + '%',
+      dot: 'width:10px;height:10px;border-radius:50%;flex:none;background:' + COLORS[n]
+    }));
+    const incomeCats = Object.entries(cur.inc).sort((a, b) => b[1] - a[1]).map(([n, v]) => ({
+      name: n, valTxt: this.brl(v), bar: 'height:100%;border-radius:5px;background:var(--in);width:' + Math.round(v / inT * 100) + '%'
+    }));
+
+    const f = this.state.filter;
+    const txs = cur.txs.filter((t) => f === 'all' || (f === 'in' ? t[4] : !t[4])).map((t) => ({
+      date: t[0], desc: t[1], cat: t[2],
+      valTxt: (t[4] ? '+ ' : '− ') + this.brl(t[3]),
+      valStyle: 'padding:11px 6px;text-align:right;font-weight:600;color:' + (t[4] ? 'var(--in)' : 'var(--out)'),
+      dot: 'width:8px;height:8px;border-radius:50%;flex:none;background:' + (t[4] ? 'var(--in)' : (COLORS[t[2]] || '#9A93A6'))
+    }));
+    const filters = [['all', 'Todos'], ['in', 'Entradas'], ['out', 'Saídas']].map(([id, label]) => ({
+      label, pick: () => this.setState({ filter: id }),
+      style: 'min-height:36px;padding:0 14px;border:0;border-radius:9px;font-size:13px;font-weight:600;background:' + (f === id ? 'var(--card)' : 'transparent') + ';color:' + (f === id ? 'var(--ink)' : 'var(--muted)')
+    }));
+
+    const up = this.state.upload;
+    const isMobile = this.state.w < 768;
+    return {
+      isMobile, isDesktop: !isMobile,
+      themeVars: this.theme(dark), dark, light: !dark,
+      themeLabel: dark ? 'Mudar para tema claro' : 'Mudar para tema escuro',
+      toggleTheme: () => { const d = !this.state.dark; try { window.localStorage.setItem('fluxo-theme', d ? 'dark' : 'light'); } catch (e) {} this.setState({ dark: d }); },
+      cur, monthsNav, expenseCats, incomeCats, txs, filters,
+      topCat: expEntries[0][0],
+      donutStyle: 'width:184px;height:184px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(' + stops.join(',') + ')',
+      kpi: {
+        inTxt: this.brl(inT), outTxt: this.brl(outT), saldoTxt: this.brl(saldo),
+        inCount: cur.txs.filter((t) => t[4]).length, outCount: cur.txs.filter((t) => !t[4]).length,
+        deltaTxt: prevSaldo === null ? 'Primeiro mês registrado' : ((saldo - prevSaldo) >= 0 ? '▲ ' : '▼ ') + this.brl(Math.abs(saldo - prevSaldo)) + ' vs. ' + months[sel - 1].label.toLowerCase()
+      },
+      prev: () => this.setState({ sel: Math.max(0, sel - 1), filter: 'all' }),
+      next: () => this.setState({ sel: Math.min(months.length - 1, sel + 1), filter: 'all' }),
+      showUpload: up !== null, stepDrop: up === 'drop', stepProcessing: up === 'processing', stepDone: up === 'done',
+      openUpload: () => this.setState({ upload: 'drop' }),
+      closeUpload: () => this.setState({ upload: null }),
+      startUpload: () => { this.setState({ upload: 'processing' }); setTimeout(() => this.setState({ upload: 'done', hasDec: true }), 1600); },
+      goNew: () => this.setState({ upload: null, sel: 3, filter: 'all' })
+    };
+  }
+}
+</script>
+</body>
+</html>

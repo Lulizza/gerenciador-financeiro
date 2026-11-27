@@ -1,0 +1,23 @@
+name: nome-da-branch
+
+on:
+  pull_request:
+    branches: [dev]
+
+permissions: {}
+
+jobs:
+  nome-da-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar padrão tipo/nome-em-kebab-case
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          padrao='^(feat|fix|bugfix|hotfix)/[a-z0-9]+(-[a-z0-9]+)*$'
+          if [[ "$HEAD_REF" =~ $padrao ]]; then
+            echo "Branch '$HEAD_REF' segue o padrão."
+          else
+            echo "::error::Branch '$HEAD_REF' fora do padrão. Use feat/, fix/, bugfix/ ou hotfix/ seguido de nome-em-kebab-case."
+            exit 1
+          fi
