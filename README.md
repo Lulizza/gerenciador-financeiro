@@ -23,9 +23,45 @@ frontend/   app web / PWA
 docs/       especificação (CONTEXTO.md) e mockups de referência
 ```
 
+## Como rodar o backend
+
+Requer o [uv](https://docs.astral.sh/uv/), que baixa o Python 3.12 sozinho.
+
+```bash
+cd backend
+cp .env.example .env              # ajuste se precisar
+uv sync                           # instala as dependências
+uv run alembic upgrade head       # cria o banco (SQLite em backend/fluxo.db)
+
+# Não há cadastro aberto: lar e usuários são criados pela linha de comando.
+uv run python -m app.cli criar-lar "Casa"
+uv run python -m app.cli criar-usuario --lar 1 --email voce@exemplo.com --nome Você
+uv run python -m app.cli listar
+
+uv run uvicorn --factory app.main:create_app --reload --no-access-log
+```
+
+A API fica em `http://localhost:8000` e a documentação interativa em `/docs` (só com `FLUXO_AMBIENTE=dev`).
+
+Requisições que alteram dados precisam dos cabeçalhos `Origin` (uma das `FLUXO_ORIGENS_PERMITIDAS`) e `X-Fluxo: 1`:
+
+```bash
+curl -c cookies.txt -X POST http://localhost:8000/api/auth/login \
+  -H 'Origin: http://localhost:5173' -H 'X-Fluxo: 1' -H 'Content-Type: application/json' \
+  -d '{"email": "voce@exemplo.com", "senha": "..."}'
+curl -b cookies.txt http://localhost:8000/api/auth/me
+```
+
+Testes e lint:
+
+```bash
+uv run pytest
+uv run ruff check . && uv run ruff format --check .
+```
+
 ## Fases
 
-- [ ] 1. Fundação: monorepo, models, migrations e autenticação
+- [x] 1. Fundação: monorepo, models, migrations e autenticação
 - [ ] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
 - [ ] 3. Categorização: regras por palavra-chave e correções que viram regra
 - [ ] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
