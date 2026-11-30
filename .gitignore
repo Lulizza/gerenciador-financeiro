@@ -25,6 +25,7 @@ dist/
 dev-dist/
 *.local
 coverage/
+*.tsbuildinfo
 
 # Editor / SO
 .vscode/

@@ -42,18 +42,21 @@ def test_lista_de_meses(ana):
             "saldo": "-10.00",
             "total_entradas": "0.00",
             "total_saidas": "10.00",
+            "qtd_lancamentos": 1,
         },
         {
             "ano_mes": "2026-10",
             "saldo": "2000.00",
             "total_entradas": "3500.00",
             "total_saidas": "1500.00",
+            "qtd_lancamentos": 6,
         },
         {
             "ano_mes": "2026-09",
             "saldo": "2000.00",
             "total_entradas": "3000.00",
             "total_saidas": "1000.00",
+            "qtd_lancamentos": 2,
         },
     ]
 
