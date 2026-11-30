@@ -77,6 +77,14 @@ curl -b cookies.txt -X POST http://localhost:8000/api/importacoes \
 - `GET /api/regras` lista as regras da pessoa e `DELETE /api/regras/{id}` apaga uma.
 - Lar criado antes da fase 3? Rode `uv run python -m app.cli regras-padrao --lar 1`.
 
+### Resumo
+
+- `GET /api/meses`: todos os meses, do mais novo ao mais antigo, com saldo, entradas e saídas (lista lateral e botões de mês).
+- `GET /api/meses/2026-10`: saldo, totais e quantidades, diferença para o mês anterior, entradas e saídas por categoria (com cor e porcentagem), maior gasto e os meses vizinhos para as setas.
+- `GET /api/meses/2026-10/lancamentos?tipo=saida`: lançamentos do mês (`tipo` opcional: `entrada` ou `saida`).
+
+Valores em reais saem como texto (`"1234.56"`) para não perder centavos.
+
 Testes e lint:
 
 ```bash
@@ -89,7 +97,7 @@ uv run ruff check . && uv run ruff format --check .
 - [x] 1. Fundação: monorepo, models, migrations e autenticação
 - [x] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
 - [x] 3. Categorização: regras por palavra-chave e correções que viram regra
-- [ ] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
+- [x] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
 - [ ] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
 - [ ] 6. Celular / PWA: layout mobile, instalação, Web Share Target
 - [ ] 7. PDF e acabamento: parser de PDF, estados vazios, acessibilidade
