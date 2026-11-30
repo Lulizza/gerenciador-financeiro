@@ -16,11 +16,11 @@ from enum import StrEnum
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from app.categorizacao import Categorizador
 from app.dinheiro import decimal_para_centavos
 from app.importacao.texto import limpar, normalizar
 from app.importacao.tipos import ArquivoInvalido, LancamentoLido
 from app.models import (
-    Categoria,
     Conta,
     FormatoArquivo,
     Importacao,
@@ -29,7 +29,6 @@ from app.models import (
     TipoLancamento,
     Usuario,
 )
-from app.seed import PADRAO_ENTRADA, PADRAO_SAIDA
 
 MAX_LANCAMENTOS = 10_000
 # R$ 10 bilhões: acima disso é erro de leitura, não lançamento.
@@ -128,22 +127,6 @@ def _preparar(lidos: list[LancamentoLido]) -> tuple[list[_Novo], int]:
     return novos, ignorados
 
 
-def _categorias_padrao(db: Session, lar_id: int) -> dict[TipoLancamento, int]:
-    """Categoria de quem nenhuma regra reconhece. As regras chegam na Fase 3."""
-    nomes = {TipoLancamento.SAIDA: PADRAO_SAIDA, TipoLancamento.ENTRADA: PADRAO_ENTRADA}
-    ids = {}
-    for tipo, nome in nomes.items():
-        cid = db.scalar(
-            select(Categoria.id).where(
-                Categoria.lar_id == lar_id, Categoria.tipo == tipo, Categoria.nome == nome
-            )
-        )
-        if cid is None:
-            raise RuntimeError(f"lar {lar_id} sem a categoria padrão de {tipo}")
-        ids[tipo] = cid
-    return ids
-
-
 def importar(
     db: Session,
     usuario: Usuario,
@@ -215,7 +198,7 @@ def importar(
     db.add(importacao)
     db.flush()
 
-    categorias = _categorias_padrao(db, usuario.lar_id)
+    categorizador = Categorizador(db, usuario)
     resumo = []
     for am, lista in por_mes.items():
         mes_id = meses[am].id
@@ -231,7 +214,7 @@ def importar(
                 descricao_norm=n.descricao_norm,
                 valor_centavos=n.centavos,
                 tipo=n.tipo,
-                categoria_id=categorias[n.tipo],
+                categoria_id=categorizador.categoria(n.tipo, n.descricao_norm),
                 chave_dedup=n.chave,
             )
             for n in inserir

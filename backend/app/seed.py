@@ -1,11 +1,8 @@
-"""Criação de um lar com as categorias padrão.
-
-As regras por palavra-chave entram na Fase 3 (categorização).
-"""
+"""Criação de um lar com as categorias e as regras padrão."""
 
 from sqlalchemy.orm import Session
 
-from app.models import Categoria, Lar, TipoLancamento
+from app.models import Categoria, Lar, ModoRegra, OrigemRegra, RegraCategoria, TipoLancamento
 
 # Cores do CONTEXTO.md, iguais nos dois temas.
 CATEGORIAS_SAIDA: list[tuple[str, str]] = [
@@ -35,6 +32,78 @@ PADRAO_SAIDA = "Outros"
 PADRAO_ENTRADA = "Outras entradas"
 
 
+# Regras padrão: palavras-chave (já normalizadas: minúsculas, sem acento) por categoria,
+# separadas por "|". Casam no começo de uma palavra da descrição; a mais longa vence.
+# Evite palavras curtas ou comuns demais: "gas" pegaria "gasolina", "mercado" pegaria
+# "Mercado Pago", "amil" pegaria "Amilton".
+REGRAS_SAIDA: dict[str, str] = {
+    "Moradia": (
+        "aluguel | condominio | iptu | enel | cemig | light servicos | copel | celesc | coelba"
+        " | cpfl | energisa | equatorial | sabesp | copasa | cedae | sanepar | embasa | comgas"
+        " | naturgy | conta de luz | conta de agua | vivo fibra | claro net | net servicos"
+    ),
+    "Alimentação": (
+        "ifood | ifd* | uber eats | rappi | restaurante | lanchonete | padaria | panificadora"
+        " | supermercado | mercadinho | mercearia | minimercado | carrefour | pao de acucar"
+        " | assai | atacadao | hortifruti | acougue | pizzaria | burger king | mcdonalds"
+        " | mc donalds | subway | starbucks | outback | habibs | cafeteria | zaffari"
+    ),
+    "Transporte": (
+        "uber | 99app | 99 pop | 99 tecnologia | cabify | posto | combustivel | shell"
+        " | ipiranga | petrobras | estacionamento | sem parar | conectcar | veloe | pedagio"
+        " | metrorio | metro sao paulo | bilhete unico | cptm | onibus | detran | ipva | oficina"
+    ),
+    "Lazer": (
+        "cinema | cinemark | kinoplex | ingresso | sympla | eventim | steam | playstation"
+        " | nintendo | teatro | airbnb | booking | hotel | livraria"
+    ),
+    "Assinaturas": (
+        "netflix | spotify | disney | hbo | amazon prime | prime video | youtube premium"
+        " | google one | icloud | apple.com/bill | deezer | globoplay | paramount | crunchyroll"
+        " | chatgpt | openai | adobe | microsoft 365 | xbox game pass | audible"
+        " | kindle unlimited"
+    ),
+    "Saúde": (
+        "farmacia | drogaria | droga raia | drogasil | pague menos | panvel | hospital | clinica"
+        " | laboratorio | unimed | amil assistencia | hapvida | bradesco saude"
+        " | sulamerica saude | dentista | odonto | psicolog | smart fit | smartfit | academia"
+    ),
+}
+REGRAS_ENTRADA: dict[str, str] = {
+    "Salário": "salario | folha de pagamento | proventos | remuneracao | pagto salario",
+    "13º salário": "13o salario | 13 salario | decimo terceiro | adiant 13",
+    "Freelance": "freelance | freela | honorarios",
+    "Pix recebido": (
+        "pix recebido | transferencia recebida | recebimento pix | pix receb | ted recebida"
+        " | doc recebido"
+    ),
+}
+
+
+def padroes(lista: str) -> list[str]:
+    return [p.strip() for p in lista.split("|") if p.strip()]
+
+
+def criar_regras_padrao(db: Session, lar_id: int, categorias: list[Categoria]) -> None:
+    por_nome = {(c.tipo, c.nome): c.id for c in categorias}
+    for tipo, regras in (
+        (TipoLancamento.SAIDA, REGRAS_SAIDA),
+        (TipoLancamento.ENTRADA, REGRAS_ENTRADA),
+    ):
+        for nome, lista in regras.items():
+            db.add_all(
+                RegraCategoria(
+                    lar_id=lar_id,
+                    padrao=p,
+                    modo=ModoRegra.CONTEM,
+                    tipo=tipo,
+                    categoria_id=por_nome[(tipo, nome)],
+                    origem=OrigemRegra.PADRAO,
+                )
+                for p in padroes(lista)
+            )
+
+
 def criar_lar(db: Session, nome: str) -> Lar:
     lar = Lar(nome=nome)
     db.add(lar)
@@ -53,5 +122,7 @@ def criar_lar(db: Session, nome: str) -> Lar:
         for t in TipoLancamento
     ]
     db.add_all(categorias)
+    db.flush()
+    criar_regras_padrao(db, lar.id, categorias)
     db.flush()
     return lar
