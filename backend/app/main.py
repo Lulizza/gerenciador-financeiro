@@ -1,5 +1,7 @@
 """Criação do app. Rodar com: uvicorn --factory app.main:create_app"""
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
@@ -10,6 +12,7 @@ from app.errors import registrar_handlers
 from app.logs import Observabilidade, configurar_logging
 from app.seguranca.csrf import ProtecaoCSRF
 from app.seguranca.rate_limit import LimitadorTentativas
+from app.telas import montar_telas
 
 
 def create_app(cfg: Settings | None = None) -> FastAPI:
@@ -42,4 +45,7 @@ def create_app(cfg: Settings | None = None) -> FastAPI:
     app.include_router(importacoes.router)
     app.include_router(lancamentos.router)
     app.include_router(resumo.router)
+    # Por último: a rota das telas pega todo GET que não é da API.
+    if cfg.pasta_telas:
+        montar_telas(app, Path(cfg.pasta_telas))
     return app

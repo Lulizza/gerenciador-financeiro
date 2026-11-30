@@ -19,8 +19,8 @@ Funciona no navegador do computador e no celular como PWA instalável (Android e
 
 ```
 backend/    API, parsers de extrato, categorização e resumo
-frontend/   app web / PWA
-docs/       especificação (CONTEXTO.md) e mockups de referência
+frontend/   app web (React)
+deploy/     Docker Compose, Caddy e guia para colocar no ar
 ```
 
 ## Como rodar o backend
@@ -107,6 +107,10 @@ npm run build      # versão de produção em frontend/dist
 - Abaixo de 768 px de largura aparece o layout de celular, uma tela própria; acima, o de computador.
 - As fontes (Inter e Bricolage Grotesque) vêm junto do app, sem depender do Google Fonts.
 - `VITE_API_URL` aponta para o servidor quando o app não é servido por ele (app Android). Vazio: mesma origem.
+
+## Colocar no ar
+
+O deploy num VPS (Docker + Caddy com HTTPS automático + backup diário) está em [`deploy/LEIAME.md`](deploy/LEIAME.md). Em produção, a própria API serve as telas compiladas (`FLUXO_PASTA_TELAS`), então site, API e app Android usam um endereço só.
 
 ## Fases
 

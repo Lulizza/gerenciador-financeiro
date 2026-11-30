@@ -1,0 +1,50 @@
+# Fluxo num VPS: docker compose up -d --build (nesta pasta, com o .env preenchido)
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: fluxo-app
+    restart: unless-stopped
+    environment:
+      # Só o próprio site pode fazer requisições que alteram dados (proteção CSRF).
+      FLUXO_ORIGENS_PERMITIDAS: '["https://${FLUXO_DOMINIO:?defina FLUXO_DOMINIO no .env}"]'
+    volumes:
+      - dados:/dados
+    # Sem "ports": só o Caddy alcança a API.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FLUXO_DOMINIO: ${FLUXO_DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificados HTTPS
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  # Uma cópia do banco por dia em /dados/backups, guardando 30 dias.
+  backup:
+    image: fluxo-app
+    pull_policy: never # a imagem é a construída pelo serviço app
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    command: >
+      sh -c 'while true; do python -m app.backup --destino /dados/backups --manter 30; sleep 86400; done'
+    volumes:
+      - dados:/dados
+    depends_on:
+      - app
+
+volumes:
+  dados:
+  caddy_data:
+  caddy_config:

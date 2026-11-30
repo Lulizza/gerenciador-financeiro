@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     login_max_falhas: int = 5
     login_janela_segundos: int = 15 * 60
 
+    # Pasta com as telas compiladas (frontend/dist). Vazio: só a API (em dev, o Vite
+    # serve as telas). Em produção, o container define /app/telas.
+    pasta_telas: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

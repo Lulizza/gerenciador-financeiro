@@ -1,0 +1,16 @@
+# HTTPS automático (Let's Encrypt) para o domínio do .env.
+{$FLUXO_DOMINIO} {
+	encode zstd gzip
+
+	# Mesmo limite da API (5 MB) com folga: o upload é cortado aqui antes de chegar nela.
+	request_body {
+		max_size 6MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	reverse_proxy app:8000
+}
