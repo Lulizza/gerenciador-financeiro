@@ -86,10 +86,10 @@ def test_importa_csv(casa, db):
 
     nomes = {c.id: c.nome for c in db.scalars(select(Categoria).where(Categoria.lar_id == 1)).all()}
     assert [nomes[x.categoria_id] for x in lancs] == [
+        "Outros",  # "cafe do ze" não é nenhuma regra
         "Outros",
-        "Outros",
-        "Outras entradas",
-        "Outros",
+        "Pix recebido",
+        "Assinaturas",
     ]
 
     imp = db.get(Importacao, corpo["id"])

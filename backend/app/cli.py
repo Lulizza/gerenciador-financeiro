@@ -3,6 +3,7 @@
 uv run python -m app.cli criar-lar "Casa"
 uv run python -m app.cli criar-usuario --lar 1 --email voce@exemplo.com --nome Você
 uv run python -m app.cli trocar-senha --email voce@exemplo.com
+uv run python -m app.cli regras-padrao --lar 1
 uv run python -m app.cli listar
 """
 
@@ -17,8 +18,8 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import criar_engine
-from app.models import Lar, Usuario
-from app.seed import criar_lar
+from app.models import Categoria, Lar, OrigemRegra, RegraCategoria, Usuario
+from app.seed import criar_lar, criar_regras_padrao
 from app.seguranca.senha import SENHA_MIN, gerar_hash, normalizar_email
 from app.seguranca.sessao import encerrar_todas
 
@@ -71,6 +72,23 @@ def _trocar_senha(db: Session, args: argparse.Namespace, ler: Callable[[], str])
     return f"Senha trocada para {email}. As sessões abertas foram encerradas."
 
 
+def _regras_padrao(db: Session, args: argparse.Namespace, _ler: Callable[[], str]) -> str:
+    """Para lares criados antes das regras existirem. Não faz nada se já houver regras."""
+    if db.get(Lar, args.lar) is None:
+        raise ValueError(f"Lar {args.lar} não existe.")
+    ja_tem = db.scalar(
+        select(RegraCategoria.id).where(
+            RegraCategoria.lar_id == args.lar, RegraCategoria.origem == OrigemRegra.PADRAO
+        )
+    )
+    if ja_tem is not None:
+        return f"Lar {args.lar} já tem as regras padrão."
+    categorias = list(db.scalars(select(Categoria).where(Categoria.lar_id == args.lar)))
+    criar_regras_padrao(db, args.lar, categorias)
+    db.commit()
+    return f"Regras padrão criadas no lar {args.lar}."
+
+
 def _listar(db: Session, _args: argparse.Namespace, _ler: Callable[[], str]) -> str:
     linhas = []
     for lar in db.scalars(select(Lar).order_by(Lar.id)):
@@ -100,6 +118,10 @@ def main(
     s = sub.add_parser("trocar-senha", help="troca a senha e encerra as sessões")
     s.add_argument("--email", required=True)
     s.set_defaults(acao=_trocar_senha)
+
+    s = sub.add_parser("regras-padrao", help="cria as regras padrão num lar antigo")
+    s.add_argument("--lar", type=int, required=True)
+    s.set_defaults(acao=_regras_padrao)
 
     s = sub.add_parser("listar", help="lista lares e usuários")
     s.set_defaults(acao=_listar)

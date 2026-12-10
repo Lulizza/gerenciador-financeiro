@@ -70,6 +70,13 @@ curl -b cookies.txt -X POST http://localhost:8000/api/importacoes \
 - Se a conta já tem lançamentos num desses meses, a resposta é **409** com `meses_existentes`. Reenvie com `-F modo=substituir` (troca os lançamentos da conta naqueles meses) ou `-F modo=mesclar` (só acrescenta os que faltam, sem duplicar).
 - Limite de 5 MB por arquivo. Em produção, configure o mesmo limite no proxy (ex.: `client_max_body_size 6m` no nginx), para o upload ser cortado antes de chegar à API.
 
+### Categorias
+
+- Cada lançamento importado ganha uma categoria por palavra-chave da descrição (regras padrão do lar, em `backend/app/seed.py`). O que nenhuma regra reconhece vai para "Outros" ou "Outras entradas".
+- `PATCH /api/lancamentos/{id}` com `{"categoria_id": N}` corrige a categoria. A correção vira uma regra só de quem corrigiu (a descrição sem os números, então "IFOOD *4521" e "IFOOD *9876" contam como iguais), que vale para os próximos extratos e atualiza os lançamentos iguais já importados. Envie `"criar_regra": false` para corrigir só aquele.
+- `GET /api/regras` lista as regras da pessoa e `DELETE /api/regras/{id}` apaga uma.
+- Lar criado antes da fase 3? Rode `uv run python -m app.cli regras-padrao --lar 1`.
+
 Testes e lint:
 
 ```bash
@@ -81,7 +88,7 @@ uv run ruff check . && uv run ruff format --check .
 
 - [x] 1. Fundação: monorepo, models, migrations e autenticação
 - [x] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
-- [ ] 3. Categorização: regras por palavra-chave e correções que viram regra
+- [x] 3. Categorização: regras por palavra-chave e correções que viram regra
 - [ ] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
 - [ ] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
 - [ ] 6. Celular / PWA: layout mobile, instalação, Web Share Target

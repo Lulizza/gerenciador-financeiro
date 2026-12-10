@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from sqlalchemy.orm import sessionmaker
 
-from app.api import auth, cadastros, importacoes, saude
+from app.api import auth, cadastros, importacoes, lancamentos, saude
 from app.config import Settings, get_settings
 from app.db import criar_engine
 from app.errors import registrar_handlers
@@ -40,4 +40,5 @@ def create_app(cfg: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(cadastros.router)
     app.include_router(importacoes.router)
+    app.include_router(lancamentos.router)
     return app
