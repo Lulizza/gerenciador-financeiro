@@ -92,13 +92,29 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 ```
 
+## Como rodar o frontend
+
+Requer Node.js 20 ou mais novo. Com o backend rodando na porta 8000:
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173 (o Vite repassa /api para o backend)
+npm test           # Vitest
+npm run build      # versão de produção em frontend/dist
+```
+
+- Abaixo de 768 px de largura aparece o layout de celular, uma tela própria; acima, o de computador.
+- As fontes (Inter e Bricolage Grotesque) vêm junto do app, sem depender do Google Fonts.
+- `VITE_API_URL` aponta para o servidor quando o app não é servido por ele (app Android). Vazio: mesma origem.
+
 ## Fases
 
 - [x] 1. Fundação: monorepo, models, migrations e autenticação
 - [x] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
 - [x] 3. Categorização: regras por palavra-chave e correções que viram regra
 - [x] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
-- [ ] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
+- [x] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
 - [ ] 6. Celular / PWA: layout mobile, instalação, Web Share Target
 - [ ] 7. PDF e acabamento: parser de PDF, estados vazios, acessibilidade
 

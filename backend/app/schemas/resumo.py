@@ -15,6 +15,7 @@ class MesListaSaida(BaseModel):
     saldo: Decimal
     total_entradas: Decimal
     total_saidas: Decimal
+    qtd_lancamentos: int
 
 
 class TotalSaida(BaseModel):

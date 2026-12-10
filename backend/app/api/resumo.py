@@ -35,29 +35,37 @@ def _mes_anterior_calendario(ano_mes: str) -> str:
     return f"{ano - 1:04d}-12" if mes == 1 else f"{ano:04d}-{mes - 1:02d}"
 
 
-def _totais_por_mes(db: Db, usuario: Usuario) -> list[tuple[str, int, int]]:
-    """(ano_mes, entradas, saídas) em centavos, de todos os meses, do mais novo ao mais antigo."""
+def _totais_por_mes(db: Db, usuario: Usuario) -> list[tuple[str, int, int, int]]:
+    """(ano_mes, entradas, saídas, quantidade) de cada mês, do mais novo ao mais antigo.
+
+    Valores em centavos.
+    """
     linhas = db.execute(
         select(
             Mes.ano_mes,
             func.coalesce(func.sum(_ENTRA), 0),
             func.coalesce(func.sum(_SAI), 0),
+            func.count(Lancamento.id),
         )
         .outerjoin(Lancamento, Lancamento.mes_id == Mes.id)
         .where(Mes.usuario_id == usuario.id)
         .group_by(Mes.id, Mes.ano_mes)
         .order_by(Mes.ano_mes.desc())
     )
-    return [(am, int(e), int(s)) for am, e, s in linhas]
+    return [(am, int(e), int(s), int(n)) for am, e, s, n in linhas]
 
 
 @router.get("", response_model=list[MesListaSaida])
 def listar_meses(usuario: UsuarioAtual, db: Db) -> list[MesListaSaida]:
     return [
         MesListaSaida(
-            ano_mes=am, saldo=reais(e - s), total_entradas=reais(e), total_saidas=reais(s)
+            ano_mes=am,
+            saldo=reais(e - s),
+            total_entradas=reais(e),
+            total_saidas=reais(s),
+            qtd_lancamentos=n,
         )
-        for am, e, s in _totais_por_mes(db, usuario)
+        for am, e, s, n in _totais_por_mes(db, usuario)
     ]
 
 
@@ -116,10 +124,10 @@ def resumo_mes(ano_mes: AnoMes, usuario: UsuarioAtual, db: Db) -> ResumoMesSaida
     saldo = entradas - saidas
 
     todos = _totais_por_mes(db, usuario)  # do mais novo ao mais antigo
-    nomes = [am for am, _, _ in todos]
+    nomes = [am for am, *_ in todos]
     i = nomes.index(ano_mes)
     anterior_cal = _mes_anterior_calendario(ano_mes)
-    saldo_anterior = next((e - s for am, e, s in todos if am == anterior_cal), None)
+    saldo_anterior = next((e - s for am, e, s, _ in todos if am == anterior_cal), None)
 
     por_saida = _por_categoria(grupos[TipoLancamento.SAIDA], saidas)
     return ResumoMesSaida(
