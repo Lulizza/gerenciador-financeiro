@@ -1,0 +1,9 @@
+﻿Extrato Conta Corrente
+Conta ;12345678
+Período ;01/10/2026 a 31/10/2026
+Saldo ;1.234,56
+
+Data Lançamento;Histórico;Descrição;Valor;Saldo
+02/10/2026;Pix recebido;"Cp :00000000-Maria Silva";1.200,00;2.434,56
+04/10/2026;Pix enviado ;"Cp :00000000-Mercado Bom";-350,75;2.083,81
+04/10/2026;Pix enviado ;"Cp :00000000-Mercado Bom";-350,75;1.733,06

@@ -52,6 +52,24 @@ curl -c cookies.txt -X POST http://localhost:8000/api/auth/login \
 curl -b cookies.txt http://localhost:8000/api/auth/me
 ```
 
+### Enviar um extrato
+
+Crie uma conta (um apelido como "Nubank") e envie o arquivo OFX ou CSV para ela:
+
+```bash
+curl -b cookies.txt -X POST http://localhost:8000/api/contas \
+  -H 'Origin: http://localhost:5173' -H 'X-Fluxo: 1' -H 'Content-Type: application/json' \
+  -d '{"nome": "Nubank"}'
+curl -b cookies.txt -X POST http://localhost:8000/api/importacoes \
+  -H 'Origin: http://localhost:5173' -H 'X-Fluxo: 1' \
+  -F conta_id=1 -F arquivo=@extrato.ofx
+```
+
+- O formato é reconhecido pelo conteúdo. CSV: o cabeçalho é achado pelos nomes das colunas (data, descrição, valor ou crédito/débito), o que cobre Nubank (conta e fatura), Inter, Itaú e layouts parecidos.
+- Cada lançamento vai para o mês da própria data; um extrato que atravessa dois meses alimenta os dois.
+- Se a conta já tem lançamentos num desses meses, a resposta é **409** com `meses_existentes`. Reenvie com `-F modo=substituir` (troca os lançamentos da conta naqueles meses) ou `-F modo=mesclar` (só acrescenta os que faltam, sem duplicar).
+- Limite de 5 MB por arquivo. Em produção, configure o mesmo limite no proxy (ex.: `client_max_body_size 6m` no nginx), para o upload ser cortado antes de chegar à API.
+
 Testes e lint:
 
 ```bash
@@ -62,7 +80,7 @@ uv run ruff check . && uv run ruff format --check .
 ## Fases
 
 - [x] 1. Fundação: monorepo, models, migrations e autenticação
-- [ ] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
+- [x] 2. Importação: upload, parsers OFX/CSV, detecção do mês, substituir ou mesclar
 - [ ] 3. Categorização: regras por palavra-chave e correções que viram regra
 - [ ] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
 - [ ] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
