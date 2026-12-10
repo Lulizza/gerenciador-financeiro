@@ -1,8 +1,8 @@
 # Fluxo
 
-Gerenciador financeiro pessoal. Você envia o extrato bancário do mês (OFX, CSV ou PDF) e o Fluxo organiza entradas e saídas por categoria, com um resumo gráfico. Cada mês vira uma página própria e os meses anteriores nunca são apagados.
+Gerenciador financeiro pessoal. Você envia o extrato bancário do mês (OFX ou CSV; PDF previsto na fase 7) e o Fluxo organiza entradas e saídas por categoria, com um resumo gráfico. Cada mês vira uma página própria e os meses anteriores nunca são apagados.
 
-Funciona no navegador do computador e no celular como PWA instalável (Android e iPhone), com os dados sincronizados pelo servidor.
+Funciona no navegador do computador e do celular, com os dados guardados no servidor. A instalação como PWA (Android e iPhone) está prevista na fase 6.
 
 > **Status:** em desenvolvimento. Veja o andamento em [Fases](#fases).
 
@@ -11,8 +11,8 @@ Funciona no navegador do computador e no celular como PWA instalável (Android e
 | Camada | Tecnologias |
 |---|---|
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2, SQLite (com caminho para PostgreSQL) |
-| Leitura de extratos | OFX, CSV (formatos brasileiros) e PDF (pdfplumber, best-effort) |
-| Frontend | React, Vite, TypeScript, vite-plugin-pwa, CSS próprio com design tokens |
+| Leitura de extratos | OFX e CSV (formatos brasileiros); PDF previsto (pdfplumber, best-effort) |
+| Frontend | React, Vite, TypeScript, CSS próprio com design tokens (vite-plugin-pwa na fase 6) |
 | Testes | pytest e Vitest |
 
 ## Estrutura
@@ -119,7 +119,8 @@ O deploy num VPS (Docker + Caddy com HTTPS automático + backup diário) está e
 - [x] 3. Categorização: regras por palavra-chave e correções que viram regra
 - [x] 4. API de resumo: totais, saldo, comparação com o mês anterior, categorias
 - [x] 5. Frontend web: layout de computador, upload com progresso, tema claro/escuro
-- [ ] 6. Celular / PWA: layout mobile, instalação, Web Share Target
+- [x] 6a. Deploy: Docker, Caddy com HTTPS e backup diário
+- [ ] 6. PWA: instalação, Web Share Target (o layout de celular já existe)
 - [ ] 7. PDF e acabamento: parser de PDF, estados vazios, acessibilidade
 
 ## Fluxo de branches
